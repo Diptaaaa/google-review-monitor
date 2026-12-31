@@ -1,0 +1,13 @@
+{
+  "company": "Kedai Contoh Group",
+  "outlets": [
+    { "name": "Ramen Contoh Dago", "sheet": "RC Dago", "city": "Bandung" },
+    { "name": "Ramen Contoh Braga", "sheet": "RC Braga", "city": "Bandung" },
+    { "name": "Ramen Contoh Simpang Lima", "sheet": "RC Simpang Lima", "city": "Semarang" },
+    { "name": "Ramen Contoh Pajajaran", "sheet": "RC Pajajaran", "city": "Bogor" },
+    { "name": "Mie Contoh Tembalang", "sheet": "Mie Contoh Tembalang", "city": "Semarang" },
+    { "name": "Mie Contoh Margonda", "sheet": "Mie Contoh Margonda", "city": "Depok" },
+    { "name": "Mie Contoh Panakkukang", "sheet": "Mie Contoh Panakkukang", "city": "Makassar" },
+    { "name": "Dapur Contoh Renon", "sheet": "Dapur Contoh Renon", "city": "Denpasar" }
+  ]
+}
