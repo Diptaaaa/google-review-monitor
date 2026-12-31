@@ -1,23 +1,42 @@
-# Google Review Monitor
+<p align="center">
+  <img src="docs/banner.svg" width="100%" alt="Google Review Monitor: ulasan semua outlet, tercatat rapi di satu Google Sheets">
+</p>
 
-Laporan ulasan Google untuk usaha dengan banyak outlet, di Google Sheets. Ulasan baru masuk sendiri dari email notifikasi Google, keluhan ditandai otomatis, dan semua outlet bisa dibandingkan di satu dashboard.
+Outlet makin banyak, ulasan Google makin tersebar. Proyek ini mengumpulkannya ke satu Google Sheets: ulasan baru masuk sendiri, keluhan langsung ditandai, dan performa semua outlet bisa dibandingkan dalam satu layar.
 
 *A Google Sheets dashboard for multi-outlet Google reviews. Python builds the workbook; Apps Script keeps it up to date from Gmail notifications or the Business Profile API.*
 
-> **Semua data di repo ini fiktif.** Nama usaha, outlet, pelanggan, isi ulasan, dan angkanya dibuat oleh [`generate_sample_data.py`](sample_data/generate_sample_data.py).
+**[Coba sendiri](#coba-sendiri)** · **[Cara kerja](#cara-kerja)** · **[Di balik layar](#di-balik-layar)** · **[Panduan pasang](docs/PANDUAN.md)**
 
-![Dashboard dengan data contoh](docs/dashboard.png)
+<p align="center">
+  <img src="docs/demo.gif" width="100%" alt="Demo dashboard: outlet dan periode diganti, lalu angka, tabel, dan grafik ikut berubah">
+</p>
+<p align="center"><sub>Ganti outlet atau periode, semua angka dan grafik ikut berubah. Seluruh data di repo ini fiktif.</sub></p>
 
-## Yang bisa dilakukan
+## Yang berubah
 
-- **Dashboard**: pilih outlet dan periode (mingguan sampai tahunan). Angka ringkas, tabel 12 periode, grafik, dan 10 keluhan terbaru ikut berubah. Semuanya rumus, jadi tetap hidup setelah ulasan baru masuk.
-- **Satu sheet per outlet**: laporan di atas, data ulasan di bawah. Tim mengisi PIC, tindak lanjut, dan status.
-- **Ulasan baru masuk tiap jam** dari email notifikasi Google Business Profile, tanpa perlu akses API.
-- **Sinkron lewat Business Profile API** kalau aksesnya sudah disetujui Google. Baris dari email dilengkapi dengan teks penuh dan balasan pemilik, sedangkan isian tim tidak disentuh.
-- **Kategori keluhan** (waktu tunggu, kebersihan, rasa, dan lainnya) ditebak dari kata kunci untuk bintang 1-3.
-- **Prototipe draf balasan** untuk ulasan bintang 5. Ulasan yang mengandung keluhan, pertanyaan, atau link dialihkan ke pengecekan manual.
+| Biasanya | Dengan ini |
+|---|---|
+| Buka Google Maps satu per satu untuk tiap outlet | Semua outlet di satu dashboard, lengkap dengan perbandingannya |
+| Keluhan baru ketahuan berhari-hari kemudian | Email notifikasi dibaca tiap jam, bintang 1-3 langsung berstatus **Open** |
+| Tidak jelas siapa yang menangani | Tiap ulasan punya PIC, tindak lanjut, dan status |
+| Keluhan dibaca satu-satu untuk mencari polanya | Kategori ditebak otomatis: waktu tunggu, rasa, kebersihan, dan lainnya |
+| Balasan ulasan bagus ditulis dari nol | Ada prototipe draf balasan yang mengikuti isi ulasannya |
 
-## Coba dengan data contoh
+## Cara kerja
+
+```mermaid
+flowchart LR
+    A[Riwayat ulasan<br>JSON] -->|build_workbook.py| B[Laporan Excel]
+    B -->|impor sekali| C[(Google Sheets)]
+    D[Email notifikasi<br>Google] -->|Apps Script<br>tiap jam| C
+    E[Business Profile API<br>opsional] -->|Apps Script<br>tiap pagi| C
+    C --> F[Dashboard dan<br>sheet per outlet]
+```
+
+Jalur email langsung bisa dipakai tanpa menunggu persetujuan API. Kalau akses API sudah disetujui Google, baris dari email dilengkapi dengan teks penuh dan balasan pemilik.
+
+## Coba sendiri
 
 Perlu Python 3.10 atau lebih baru.
 
@@ -27,18 +46,36 @@ python sample_data/generate_sample_data.py
 python build_workbook.py
 ```
 
-Hasilnya `output/laporan-google-review.xlsx`. Buka di Excel, atau impor ke Google Sheets.
+Buka `output/laporan-google-review.xlsx` di Excel, atau impor ke Google Sheets. Laporan dihitung dari tanggal hari ini, jadi langkah kedua membuat ulang data contoh sampai hari ini.
 
-Laporan dihitung dari tanggal hari ini, jadi langkah kedua membuat ulang data contoh sampai hari ini.
+<details>
+<summary><b>Lihat dashboard lengkapnya</b></summary>
+<br>
 
-## Pakai untuk outlet sendiri
+![Dashboard lengkap dengan data contoh](docs/dashboard.png)
+
+</details>
+
+## Di balik layar
+
+Beberapa keputusan yang membuat datanya bisa dipercaya:
+
+- **Tidak menebak rating.** Bintang di email dibaca dari gambarnya. Kalau jumlahnya tidak cocok dengan jumlah ulasan, rating dikosongkan dan diberi catatan.
+- **Tidak ada ulasan dobel.** Ulasan dicocokkan lewat ID. Saat data API masuk, baris dari email dicari lagi lewat nama dan selisih waktu, lalu dilengkapi, bukan ditambah.
+- **Isian tim aman.** Sinkron tidak pernah menimpa kategori, PIC, dan tindak lanjut.
+- **Email yang tidak lengkap dilaporkan.** Email ringkasan kadang hanya memuat sebagian ulasan. Script menampilkannya sekali supaya bisa dicek manual.
+- **Laporannya rumus, bukan angka mati.** Ulasan baru yang masuk langsung ikut terhitung.
+
+## Sesuaikan untuk outlet lain
 
 1. Ubah nama usaha dan daftar outlet di [`config/outlets.json`](config/outlets.json).
-2. Simpan ulasan di folder `data/` (sudah diabaikan git) dengan format di bawah.
+2. Simpan ulasan di folder `data/`, yang sudah diabaikan git.
 3. Jalankan `python build_workbook.py data/reviews.json output/laporan.xlsx`, lalu impor hasilnya ke Google Sheets.
-4. Isi [`apps-script/Config.gs`](apps-script/Config.gs) dan pasang Apps Script. Langkahnya ada di [panduan](docs/PANDUAN.md).
+4. Isi [`apps-script/Config.gs`](apps-script/Config.gs) dan pasang Apps Script sesuai [panduan](docs/PANDUAN.md).
 
-Format JSON ulasan:
+<details>
+<summary><b>Format JSON ulasan</b></summary>
+<br>
 
 ```json
 [
@@ -56,7 +93,11 @@ Urutan kolom: waktu ulasan (mikrodetik Unix), nama, rating, teks, nilai makanan,
 
 Repo ini tidak menyertakan alat untuk mengambil riwayat ulasan lama dari Google.
 
-## Isi repo
+</details>
+
+<details>
+<summary><b>Isi repo</b></summary>
+<br>
 
 | Lokasi | Isi |
 |---|---|
@@ -69,6 +110,8 @@ Repo ini tidak menyertakan alat untuk mengambil riwayat ulasan lama dari Google.
 | `docs/PANDUAN.md` | Cara pasang dan pakai di Google Sheets |
 | `tests/` | Tes untuk Python dan Apps Script |
 
+</details>
+
 ## Tes
 
 ```
@@ -76,10 +119,14 @@ python -m unittest discover tests
 node --test tests/apps_script.test.mjs
 ```
 
-Tes Apps Script memuat file `.gs` apa adanya di Node 20+, dengan layanan Google diganti tiruan. Ada juga tes yang memastikan daftar outlet dan kata kunci di Python sama dengan di Apps Script.
+Tes Apps Script memuat file `.gs` apa adanya di Node 20+, dengan layanan Google diganti tiruan. Ada juga tes yang menjaga daftar outlet dan kata kunci di Python tetap sama dengan di Apps Script.
 
 ## Batasan
 
-- Email notifikasi kadang memotong teks ulasan, dan email ringkasan tidak selalu memuat semua ulasan. Script menandai keduanya.
+- Teks ulasan dari email bisa terpotong. Barisnya diberi catatan dan link ke ulasan aslinya.
 - Kategori dari kata kunci hanya tebakan awal, jadi tim tetap perlu mengoreksinya.
 - Pembacaan email bergantung pada format email Google berbahasa Indonesia.
+
+## Lisensi
+
+Repo ini dibagikan sebagai portofolio dan belum memakai lisensi terbuka. Silakan hubungi saya dulu kalau ingin memakai kodenya.

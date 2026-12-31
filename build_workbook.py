@@ -371,8 +371,9 @@ def volume_chart(ws, cats):
 # ---------------------------------------------------------------- dashboard
 def write_dashboard(wb, outlets, company, as_of):
     ws = wb.create_sheet("Dashboard", 0)
-    # D cukup lebar untuk "Sebaran Bintang" dan supaya grafik kiri tidak tertutup grafik kanan (mulai kolom E)
-    widths = {"A": 24, "B": 22, "C": 13, "D": 42, "E": 13, "F": 13, "G": 62}
+    # B muat nama outlet panjang di kotak pilihan; D muat "Sebaran Bintang" dan menjaga
+    # grafik kiri tidak tertutup grafik kanan (mulai kolom E)
+    widths = {"A": 24, "B": 29, "C": 16, "D": 42, "E": 13, "F": 13, "G": 62}
     for k, v in widths.items():
         ws.column_dimensions[k].width = v
 
