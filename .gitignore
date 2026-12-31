@@ -1,0 +1,17 @@
+# Data ulasan asli dan laporan hasilnya berisi nama pelanggan: jangan pernah di-commit
+data/
+output/
+*.xlsx
+*.csv
+
+# Kredensial
+.env
+.clasp.json
+.clasprc.json
+credentials*.json
+token*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
