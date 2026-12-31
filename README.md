@@ -26,15 +26,14 @@ Outlet makin banyak, ulasan Google makin tersebar. Proyek ini mengumpulkannya ke
 ## Cara kerja
 
 ```mermaid
-flowchart LR
-    A[Riwayat ulasan<br>JSON] -->|build_workbook.py| B[Laporan Excel]
-    B -->|impor sekali| C[(Google Sheets)]
-    D[Email notifikasi<br>Google] -->|Apps Script<br>tiap jam| C
-    E[Business Profile API<br>opsional] -->|Apps Script<br>tiap pagi| C
-    C --> F[Dashboard dan<br>sheet per outlet]
+flowchart TB
+    A["Riwayat ulasan (JSON)"] -->|build_workbook.py| B[Laporan Excel]
+    B -->|impor sekali| C[("Google Sheets:<br>dashboard dan sheet outlet")]
+    D[Email notifikasi Google] -->|tiap jam| C
+    E["Business Profile API<br>(opsional)"] -->|tiap pagi| C
 ```
 
-Jalur email langsung bisa dipakai tanpa menunggu persetujuan API. Kalau akses API sudah disetujui Google, baris dari email dilengkapi dengan teks penuh dan balasan pemilik.
+Apps Script menjalankan dua jalur otomatisnya: email tiap jam dan API tiap pagi. Jalur email langsung bisa dipakai tanpa menunggu persetujuan API. Kalau akses API sudah disetujui Google, baris dari email dilengkapi dengan teks penuh dan balasan pemilik.
 
 ## Coba sendiri
 
